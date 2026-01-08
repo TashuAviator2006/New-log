@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aviator Signal Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{
+    background:#0b1020;
+    color:#ffffff;
+    font-family: Arial, sans-serif;
+    padding:20px;
+  }
+  .card{
+    max-width:420px;
+    margin:auto;
+    background:#121a33;
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 0 25px rgba(0,255,255,0.18);
+  }
+  h2{
+    text-align:center;
+    color:#00f7ff;
+    margin-bottom:15px;
+  }
+  input,button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    border:none;
+    font-size:16px;
+  }
+  input{
+    background:#0b132b;
+    color:#fff;
+  }
+  button{
+    background:#00f7ff;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  .result{
+    margin-top:20px;
+    background:#0b132b;
+    padding:15px;
+    border-radius:10px;
+    line-height:1.6;
+    font-size:15px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>✈️ AVIATOR SIGNAL</h2>
+
+  <input type="number" id="round" placeholder="Last High Odd Round">
+  <input type="number" id="odd" placeholder="Last High Odd Value">
+
+  <button onclick="generateSignal()">Generate Signal</button>
+
+  <div class="result" id="output"></div>
+</div>
+
+<script>
+function generateSignal(){
+
+  let R = parseInt(document.getElementById("round").value);
+  let O = parseFloat(document.getElementById("odd").value);
+
+  if(!R || !O || O <= 20){
+    alert("Please enter valid round and odd (odd must be above 20)");
+    return;
+  }
+
+  /* ================= ROUND LOGIC ================= */
+  let base = R + (O * 2);
+
+  let offsets = [-6, -4, -2, 0, 3, 5, 7];
+  let offset = offsets[Math.floor(Math.random() * offsets.length)];
+
+  let fromRound = Math.round(base + offset);
+  let toRound   = fromRound + 7; // 8 rounds window
+
+  /* ================= ODD LOGIC ================= */
+  let maxOdd = Math.floor(O - 10); // highest allowed odd
+
+  let odd1 = Math.floor(Math.random() * 8) + 2;              // 2x – 9x
+  let odd2 = Math.floor(Math.random() * 16) + 20;            // 20x – 35x
+  let odd3 = Math.floor(Math.random() * (maxOdd - 60)) + 50; // 50x – (maxOdd-10)
+  let odd4 = Math.floor(Math.random() * 9) + (maxOdd - 9);   // (maxOdd-9) – maxOdd
+
+  let oddList = [odd1, odd2, odd3, odd4].sort((a,b)=>a-b);
+
+  document.getElementById("output").innerHTML = `
+🔔 <b>AVIATOR SIGNAL</b><br><br>
+
+📍 <b>Possible Round Range:</b><br>
+${fromRound} – ${toRound}<br><br>
+
+✈️ <b>Possible Odds:</b><br>
+${oddList[0]}x / ${oddList[1]}x / ${oddList[2]}x / ${oddList[3]}x
+  `;
+}
+</script>
+
+</body>
+</html>
